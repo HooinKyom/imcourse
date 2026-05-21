@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package im.v1;
+
+option go_package = "im-course-lab/gen/im/v1;imv1";
+
+message CreateConversationRequest {
+  string type = 1;
+  string title = 2;
+  int64 creator_id = 3;
+  repeated int64 member_ids = 4;
+}
+
+message Conversation {
+  int64 id = 1;
+  string type = 2;
+  string title = 3;
+  int64 owner_id = 4;
+}
+
+message IsMemberRequest {
+  int64 conversation_id = 1;
+  int64 user_id = 2;
+}
+
+message IsMemberResponse {
+  bool is_member = 1;
+}
+
+service ConversationService {
+  rpc CreateConversation(CreateConversationRequest) returns (Conversation);
+  rpc IsMember(IsMemberRequest) returns (IsMemberResponse);
+}
