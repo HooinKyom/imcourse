@@ -31,5 +31,29 @@ func (s *Service) Pull(ctx context.Context, conversationID, afterSequence int64,
 	_ = limit
 	_ = s.repo
 	// TODO(course): load limit+1 messages, set HasMore, trim to limit, and compute NextSequence.
-	return Result{}, ErrNotImplemented
+	if limit <= 0 {
+		limit = 50
+	}
+
+	messages, err := s.repo.ListMessagesAfter(ctx, conversationID, afterSequence, limit+1)
+	if err != nil {
+		return Result{}, err
+	}
+
+	hasMore := len(messages) > limit
+	if hasMore {
+		messages = messages[:limit]
+	}
+
+	nextSequence := afterSequence
+	if len(messages) > 0 {
+		nextSequence = messages[len(messages)-1].Sequence
+	}
+
+	return Result{
+		Messages:       messages,
+		NextSequence:   nextSequence,
+		HasMore:        hasMore,
+		ConversationID: conversationID,
+	}, nil
 }

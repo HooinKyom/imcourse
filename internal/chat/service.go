@@ -11,6 +11,7 @@ var (
 	ErrEmptyMessage     = errors.New("message body is empty")
 	ErrInvalidKind      = errors.New("invalid message kind")
 	ErrMissingClientKey = errors.New("client message id is required")
+	ErrSenderNotMember  = errors.New("sender is not a conversation member")
 )
 
 type Sender interface {
@@ -48,9 +49,8 @@ func (s *Service) Send(ctx context.Context, in SendMessageInput) (Message, error
 			return Message{}, err
 		}
 		if !ok {
-			return Message{}, errors.New("sender is not a conversation member")
+			return Message{}, ErrSenderNotMember
 		}
 	}
-	// TODO(course): add idempotency lookup before writing, or implement it inside Repository.SendMessage.
 	return s.repo.SendMessage(ctx, in)
 }
